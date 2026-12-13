@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidemark guides: install, sync, pair, plan</title>
+<meta name="description" content="Step-by-step guides for Tidemark: installing on Omarchy and Debian, syncing devices, pairing your phone, the vault, planning and automation.">
+<link rel="icon" href="img/tidemark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="img/tidemark.svg" alt="">Tidemark</a>
+  <div class="links">
+    <a href="./#features">Features</a>
+    <a class="on" href="guide.html">Guides</a>
+    <a href="technical.html">Technical</a>
+    <a href="./#download">Download</a>
+    <a href="https://github.com/paulmmoore3416/tidemark">GitHub</a>
+  </div>
+</div></nav>
+
+<div class="wrap doc">
+<aside>
+  <h4>Start</h4>
+  <a href="#install">Install</a>
+  <a href="#first">First ten minutes</a>
+  <a href="#quick">Quick-add syntax</a>
+  <a href="#keys">Keyboard</a>
+  <h4>Connect</h4>
+  <a href="#sync">Sync your computers</a>
+  <a href="#phone">Pair your phone</a>
+  <a href="#firewall">Firewall</a>
+  <h4>Go further</h4>
+  <a href="#vault">Encrypt your journal</a>
+  <a href="#plan">Plan your week</a>
+  <a href="#migrate">Move from another app</a>
+  <a href="#hypr">Hyprland and Waybar</a>
+  <a href="#ai">Local AI</a>
+  <a href="#cli">Automate</a>
+  <a href="#backup">Back up</a>
+  <a href="#help">Troubleshooting</a>
+</aside>
+<main>
+<h1>Guides</h1>
+<p>Everything you need to get going. The complete <a href="https://github.com/paulmmoore3416/tidemark/blob/main/docs/user-guide.md">user guide</a> and <a href="https://github.com/paulmmoore3416/tidemark/tree/main/docs/how-to">how-to collection</a> are in the repository.</p>
+
+<h2 id="install">Install</h2>
+<h3>Omarchy / Arch</h3>
+<pre><code>sudo pacman -U tidemark-1.0.0-1-x86_64.pkg.tar.zst      # from the release
+# or build it yourself
+git clone https://github.com/paulmmoore3416/tidemark &amp;&amp; cd tidemark &amp;&amp; bin/install</code></pre>
+<h3>Debian 13 / Ubuntu 25.04+</h3>
+<pre><code>sudo apt install ./tidemark_1.0.0-1_amd64.deb</code></pre>
+<h3>Android</h3>
+<p>Download <code>tidemark-1.0.0.apk</code> on the phone, open it, and allow installs from your browser when asked.</p>
+<p>Open <b>Tidemark</b> from the launcher (<code>Super + Space</code>) or run <code>tidemark</code>.</p>
+
+<h2 id="first">Your first ten minutes</h2>
+<ol>
+<li><b>Write.</b> Press <code>Ctrl+N</code>, write a few lines, set a mood and energy, add a tag. It saves by itself.</li>
+<li><b>Schedule.</b> Press <code>Space</code> and add, one at a time:
+<pre><code>Standup every weekday 9:30 for 15m
+Dentist thursday 3pm for 45m @Main St Clinic remind 1h
+task: draft proposal by friday !high ~3h ^deep +work</code></pre></li>
+<li><b>Plan.</b> Open <b>Planner</b> (<code>Ctrl+5</code>) and press <b>Apply plan</b>. Focus blocks appear on Today and in the calendar.</li>
+<li><b>Link.</b> Write <code>[[Weekly review]]</code> in an entry and <code>@Sam</code> for people. Context threads connect them.</li>
+<li><b>Reflect.</b> After a week of mood ratings, <b>Insights</b> starts telling you what moves them.</li>
+</ol>
+
+<h2 id="quick">Quick-add syntax</h2>
+<div class="table-wrap"><table>
+<tr><th>Write</th><th>Means</th></tr>
+<tr><td><code>tomorrow</code> <code>friday</code> <code>next week</code> <code>in 3 days</code> <code>dec 24</code> <code>2026-12-24</code></td><td>Date</td></tr>
+<tr><td><code>3pm</code> <code>15:00</code> <code>noon</code> <code>at 9</code> <code>3-4:30pm</code> <code>tonight</code></td><td>Time or range</td></tr>
+<tr><td><code>for 45m</code> <code>for 1.5h</code></td><td>Event length</td></tr>
+<tr><td><code>every weekday</code> <code>every 2 weeks</code> <code>every mon and thu</code> <code>monthly</code></td><td>Repeat</td></tr>
+<tr><td><code>by friday</code> <code>due dec 20</code></td><td>Task deadline</td></tr>
+<tr><td><code>!high</code> <code>~45m</code> <code>^deep</code> <code>^light</code> <code>+project</code></td><td>Priority, estimate, energy, project</td></tr>
+<tr><td><code>#tag</code> <code>@Place</code> <code>remind 15m</code></td><td>Tag, location, reminder</td></tr>
+<tr><td><code>task:</code> <code>note:</code> <code>event:</code></td><td>Force the kind</td></tr>
+</table></div>
+
+<h2 id="keys">Keyboard</h2>
+<div class="table-wrap"><table>
+<tr><th>Keys</th><th>Action</th></tr>
+<tr><td><code>Space</code> / <code>Ctrl+K</code></td><td>Quick add</td></tr>
+<tr><td><code>Ctrl+N</code> · <code>Ctrl+S</code> · <code>Ctrl+F</code></td><td>New entry · save · search</td></tr>
+<tr><td><code>Ctrl+1…9</code> · <code>Ctrl+T</code></td><td>Switch page · Today</td></tr>
+<tr><td><code>Ctrl+L</code></td><td>Lock the vault</td></tr>
+<tr><td><code>?</code> · <code>Q</code></td><td>Shortcuts · quit</td></tr>
+<tr><td><code>Super+Alt+J</code></td><td>Capture from anywhere (with the Hyprland snippet)</td></tr>
+</table></div>
+
+<h2 id="sync">Sync your computers</h2>
+<ol>
+<li>On the first computer: <b>Devices → switch the server on → Create a new mesh → Show</b>, and copy the <code>TM-…</code> code.</li>
+<li>On each other computer: <b>Devices → switch the server on → paste the code → Join</b>.</li>
+<li>On the same network, they find each other within 30 s. Across networks, add the peer's Tailscale <code>100.x</code> address under <b>Peers</b>.</li>
+</ol>
+<div class="callout">The mesh code is the key to your sync traffic. Treat it like a password. Conflicts resolve per row: the later edit wins.</div>
+<p>To keep an always-on node on a home server:</p>
+<pre><code>tidemark mesh join TM-XXXX-XXXX-…
+systemctl --user enable --now tidemark.service
+loginctl enable-linger "$USER"</code></pre>
+
+<h2 id="phone">Pair your phone</h2>
+<ol>
+<li>On the desktop, open <b>Devices</b>, switch the server on, and choose the address the phone will use: <code>100.x</code> (Tailscale, from anywhere) or <code>192.168.x</code> (same Wi-Fi).</li>
+<li>In the Android app, tap <b>Scan pairing code</b> and scan the <b>Android app</b> QR code. On other devices, scan the <b>Any browser</b> code.</li>
+<li>Done. The header says <i>Linked to</i> your computer. Changes made offline queue up and sync later.</li>
+</ol>
+<p>Lost a phone? Click <b>Revoke phone access</b>. Every phone and browser must pair again.</p>
+
+<h2 id="firewall">Firewall (UFW)</h2>
+<pre><code>sudo ufw allow from 192.168.0.0/16 to any port 47390 proto tcp
+sudo ufw allow from 192.168.0.0/16 to any port 47391 proto udp
+sudo ufw allow in on tailscale0 to any port 47390 proto tcp</code></pre>
+<p>Never open these ports to the whole internet. The companion API uses plain HTTP on a LAN, so use Tailscale away from home.</p>
+
+<h2 id="vault">Encrypt your journal</h2>
+<p><b>Settings → Vault</b>: enter a passphrase twice and click <b>Set up vault</b>. New entries are encrypted from then on, and <b>Encrypt all existing entries</b> converts the rest. <code>Ctrl+L</code> locks; the vault auto-locks after 15 idle minutes. Other devices unlock with the same passphrase.</p>
+<div class="callout"><b>There is no recovery.</b> If you lose the passphrase, encrypted entry bodies can't be read by anyone, including you. Titles, tags, events and tasks stay readable so the app works while the vault is locked.</div>
+
+<h2 id="plan">Plan your week</h2>
+<ul>
+<li>Estimate tasks (<code>~45m</code>), set deadlines (<code>by friday</code>), and mark energy (<code>^deep</code>).</li>
+<li>Set your hours and peak-energy window under <b>Settings → Planner</b>.</li>
+<li>Each morning, press <b>Plan my day</b> on Today. Re-plan whenever things change.</li>
+<li><b>At risk</b> means part of the task lands after its deadline. <b>Won't fit</b> means there's no room in the horizon.</li>
+</ul>
+
+<h2 id="migrate">Move from another app</h2>
+<div class="table-wrap"><table>
+<tr><th>From</th><th>Do</th></tr>
+<tr><td>Day One</td><td>Export JSON (zip), then drop it on the window or run <code>tidemark import export.zip</code></td></tr>
+<tr><td>Obsidian, Joplin, Logseq, Markdown</td><td>Drop the folder on the window. YAML front matter (title, date, tags, mood) is read.</td></tr>
+<tr><td>Google, Apple, Outlook calendars</td><td>Export <code>.ics</code> and drop it. Re-importing updates the events instead of duplicating them.</td></tr>
+<tr><td>Leaving</td><td><code>tidemark export md|json|ics|html &lt;path&gt;</code>: everything, always.</td></tr>
+</table></div>
+
+<h2 id="hypr">Hyprland and Waybar</h2>
+<pre><code># ~/.config/hypr/bindings.conf
+bindd = SUPER ALT, J, Tidemark capture, exec, tidemark capture
+windowrule = float, class:^(tidemark-capture)$
+windowrule = center, class:^(tidemark-capture)$
+windowrule = size 680 220, class:^(tidemark-capture)$</code></pre>
+<pre><code>// ~/.config/waybar/config.jsonc: add "custom/tidemark" to a modules list
+"custom/tidemark": { "exec": "tidemark waybar", "return-type": "json", "interval": 60,
+                     "on-click": "omarchy-launch-or-focus tidemark 'tidemark open'" }</code></pre>
+
+<h2 id="ai">Local AI</h2>
+<pre><code>omarchy-pkg-add ollama   # or: curl -fsSL https://ollama.com/install.sh | sh
+ollama pull llama3.2</code></pre>
+<p>Then set <b>Settings → Local AI copilot</b>: endpoint <code>http://localhost:11434/v1</code>, model <code>llama3.2</code>. This enables <i>Reflect</i> in the journal, <i>AI review</i> and <i>Ask your journal</i> in Insights, <i>Ask AI</i> in the Planner, and <code>tidemark ask</code>.</p>
+
+<h2 id="cli">Automate</h2>
+<pre><code>tidemark add "Pay rent in 3 days !high"
+tidemark write --tags work --mood 4 "Shipped the release."
+tidemark agenda --days 7 --json | jq '.[].events[].title'
+tidemark digest --days 7
+tidemark skill install        # teach AI agents to use Tidemark</code></pre>
+
+<h2 id="backup">Back up</h2>
+<pre><code>tidemark export json ~/Backups/tidemark-$(date +%F).json    # lossless; ciphertext stays ciphertext
+tidemark import ~/Backups/tidemark-2026-12-01.json          # merges, never duplicates</code></pre>
+<p>Your data is in <code>~/.local/share/tidemark/</code>. Every device in your mesh is also a full replica.</p>
+
+<h2 id="help">Troubleshooting</h2>
+<div class="table-wrap"><table>
+<tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>Port 47390 in use</td><td>Run either the window with sync on, or <code>tidemark serve</code>, not both. You can also change the port in Settings.</td></tr>
+<tr><td>Peers don't appear</td><td>Open UDP 47391 on the LAN, or add the peer by address.</td></tr>
+<tr><td>"Not in this mesh"</td><td>The codes differ. Join again with the code from the other device.</td></tr>
+<tr><td>Phone offline</td><td>Check that the server is on, that you're on the same Wi-Fi or Tailscale, and your UFW rules. Then open <code>http://address:47390/</code> in the phone's browser.</td></tr>
+<tr><td>No notifications</td><td>A notification daemon (mako) must run, plus the window or <code>tidemark serve</code>.</td></tr>
+</table></div>
+<p>More in the <a href="https://github.com/paulmmoore3416/tidemark/blob/main/docs/how-to/troubleshooting.md">troubleshooting guide</a>, or <a href="https://github.com/paulmmoore3416/tidemark/issues">open an issue</a>.</p>
+</main>
+</div>
+
+<footer><div class="wrap">
+  <div>© 2026 Tidemark · MIT license</div>
+  <div><a href="./">Home</a> · <a href="technical.html">Technical</a> · <a href="https://github.com/paulmmoore3416/tidemark">Source</a></div>
+</div></footer>
+</body>
+</html>

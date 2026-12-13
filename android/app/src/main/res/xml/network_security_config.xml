@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The desktop serves the companion API over plain HTTP on the LAN or a
+     tailnet (WireGuard-encrypted); data is guarded by the bearer token. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

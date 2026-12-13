@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tidemark Capture
+Comment=Capture an event, task or note in one line
+Exec=tidemark capture
+Icon=tidemark
+Terminal=false
+NoDisplay=true
+StartupWMClass=tidemark-capture

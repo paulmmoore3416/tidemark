@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Tidemark
+GenericName=Journal and Scheduler
+Comment=Journal, calendar, tasks and planner that sync between your devices
+Exec=tidemark open
+Icon=tidemark
+Terminal=false
+Categories=Office;Calendar;ProjectManagement;Utility;
+Keywords=journal;diary;calendar;planner;tasks;todo;habits;
+StartupWMClass=tidemark
+Actions=capture;
+
+[Desktop Action capture]
+Name=Quick capture
+Exec=tidemark capture

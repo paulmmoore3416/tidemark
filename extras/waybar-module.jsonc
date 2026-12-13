@@ -1,0 +1,8 @@
+// Tidemark for Waybar: add "custom/tidemark" to a modules list, then this block.
+"custom/tidemark": {
+  "exec": "tidemark waybar",
+  "return-type": "json",
+  "interval": 60,
+  "on-click": "omarchy-launch-or-focus tidemark 'tidemark open'",
+  "on-click-right": "tidemark capture"
+}

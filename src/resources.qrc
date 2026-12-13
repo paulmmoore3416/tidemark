@@ -1,0 +1,34 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="qml/Capture.qml">qml/Capture.qml</file>
+        <file alias="qml/Card.qml">qml/Card.qml</file>
+        <file alias="qml/EventDialog.qml">qml/EventDialog.qml</file>
+        <file alias="qml/HelpOverlay.qml">qml/HelpOverlay.qml</file>
+        <file alias="qml/Main.qml">qml/Main.qml</file>
+        <file alias="qml/MoodPicker.qml">qml/MoodPicker.qml</file>
+        <file alias="qml/PageCalendar.qml">qml/PageCalendar.qml</file>
+        <file alias="qml/PageDevices.qml">qml/PageDevices.qml</file>
+        <file alias="qml/PageHabits.qml">qml/PageHabits.qml</file>
+        <file alias="qml/PageHeader.qml">qml/PageHeader.qml</file>
+        <file alias="qml/PageInsights.qml">qml/PageInsights.qml</file>
+        <file alias="qml/PageJournal.qml">qml/PageJournal.qml</file>
+        <file alias="qml/PagePlanner.qml">qml/PagePlanner.qml</file>
+        <file alias="qml/PageSettings.qml">qml/PageSettings.qml</file>
+        <file alias="qml/PageTasks.qml">qml/PageTasks.qml</file>
+        <file alias="qml/PageToday.qml">qml/PageToday.qml</file>
+        <file alias="qml/QuickAddDialog.qml">qml/QuickAddDialog.qml</file>
+        <file alias="qml/SectionTitle.qml">qml/SectionTitle.qml</file>
+        <file alias="qml/TaskDialog.qml">qml/TaskDialog.qml</file>
+        <file alias="qml/ToastBar.qml">qml/ToastBar.qml</file>
+        <file alias="qml/UnlockDialog.qml">qml/UnlockDialog.qml</file>
+        <file alias="qml/Util.js">qml/Util.js</file>
+        <file alias="web/app.js">web/app.js</file>
+        <file alias="web/icon-192.png">web/icon-192.png</file>
+        <file alias="web/icon-512.png">web/icon-512.png</file>
+        <file alias="web/icon.svg">web/icon.svg</file>
+        <file alias="web/index.html">web/index.html</file>
+        <file alias="web/manifest.webmanifest">web/manifest.webmanifest</file>
+        <file alias="web/style.css">web/style.css</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+    </qresource>
+</RCC>

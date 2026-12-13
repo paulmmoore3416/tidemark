@@ -1,0 +1,25 @@
+#!/usr/bin/make -f
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	./bin/build
+
+override_dh_auto_test:
+	./bin/test
+
+override_dh_auto_install:
+	install -Dm755 build/tidemark debian/tidemark/usr/bin/tidemark
+	install -Dm644 brand/tidemark.svg debian/tidemark/usr/share/icons/hicolor/scalable/apps/tidemark.svg
+	for s in 16 32 48 64 128 256 512; do install -Dm644 brand/tidemark-$$s.png debian/tidemark/usr/share/icons/hicolor/$${s}x$${s}/apps/tidemark.png; done
+	install -Dm644 pkgbuild/tidemark.desktop debian/tidemark/usr/share/applications/tidemark.desktop
+	install -Dm644 pkgbuild/tidemark-capture.desktop debian/tidemark/usr/share/applications/tidemark-capture.desktop
+	install -Dm644 extras/tidemark.service debian/tidemark/usr/lib/systemd/user/tidemark.service
+	install -Dm644 extras/waybar-module.jsonc debian/tidemark/usr/share/tidemark/waybar-module.jsonc
+	install -Dm644 extras/hyprland.conf debian/tidemark/usr/share/tidemark/hyprland.conf
+	mkdir -p debian/tidemark/usr/share/doc/tidemark
+	cp -r docs README.md debian/tidemark/usr/share/doc/tidemark/

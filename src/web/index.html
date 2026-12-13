@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A1322">
+<title>Tidemark</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="icon.svg" alt="" class="logo">
+  <div class="brand"><strong>Tidemark</strong><span id="conn" class="conn">…</span></div>
+  <button id="syncBtn" class="ghost" title="Sync now">⟳</button>
+</header>
+
+<section id="pair" class="view hidden">
+  <h1>Link to your computer</h1>
+  <p class="muted">On the desktop, open <b>Devices</b>, turn the server on, and scan the code with this app, or paste the link below.</p>
+  <button id="scanBtn" class="primary hidden">Scan pairing code</button>
+  <label>Pairing link or address<input id="pairUrl" placeholder="tidemark://pair?... or http://100.x.y.z:47390"></label>
+  <label>Token (if you entered an address)<input id="pairToken" placeholder="token"></label>
+  <button id="pairBtn" class="primary">Connect</button>
+  <p id="pairErr" class="error"></p>
+</section>
+
+<main id="app" class="hidden">
+  <form id="quick" autocomplete="off">
+    <input id="quickText" placeholder="Add anything: “dentist tue 3pm”, “task: pay rent by fri”, “note: …”">
+    <button class="primary">Add</button>
+  </form>
+  <div id="quickPreview" class="muted small"></div>
+
+  <section id="v-today" class="view"></section>
+  <section id="v-journal" class="view hidden"></section>
+  <section id="v-agenda" class="view hidden"></section>
+  <section id="v-tasks" class="view hidden"></section>
+  <section id="v-habits" class="view hidden"></section>
+  <section id="v-entry" class="view hidden"></section>
+  <section id="v-settings" class="view hidden"></section>
+</main>
+
+<nav id="tabs" class="hidden">
+  <button data-v="today" class="on"><span>◉</span>Today</button>
+  <button data-v="journal"><span>✎</span>Journal</button>
+  <button data-v="agenda"><span>▦</span>Agenda</button>
+  <button data-v="tasks"><span>☑</span>Tasks</button>
+  <button data-v="habits"><span>✦</span>Habits</button>
+  <button data-v="settings"><span>⚙</span>More</button>
+</nav>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

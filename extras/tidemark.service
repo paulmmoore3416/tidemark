@@ -1,0 +1,11 @@
+[Unit]
+Description=Tidemark sync, companion server and reminders
+After=network-online.target graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/tidemark serve
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

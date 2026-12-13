@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidemark: your journal and your schedule, in one place you own</title>
+<meta name="description" content="Tidemark is a local-first journal, calendar, task list, habit tracker and auto-planner for Omarchy, Debian and Android, with encrypted peer-to-peer sync and no cloud.">
+<link rel="icon" href="img/tidemark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="img/tidemark.svg" alt="">Tidemark</a>
+  <div class="links">
+    <a href="#features">Features</a>
+    <a href="#advanced">Advanced</a>
+    <a href="#compare">Compare</a>
+    <a href="guide.html">Guides</a>
+    <a href="technical.html">Technical</a>
+    <a href="#download">Download</a>
+    <a href="https://github.com/paulmmoore3416/tidemark">GitHub</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <img class="logo" src="img/tidemark.svg" alt="Tidemark logo">
+  <h1>Your journal and your schedule,<br><span>in one place you own.</span></h1>
+  <p class="lead">A local-first journal, calendar, task list, habit tracker and auto-planner for Omarchy and Debian, with an Android companion. Encrypted peer-to-peer sync. No account. No cloud. No subscription.</p>
+  <div class="btns">
+    <a class="btn primary" href="#download">Download 1.0.0</a>
+    <a class="btn" href="guide.html">Get started</a>
+    <a class="btn" href="technical.html">How it works</a>
+  </div>
+  <img class="shot" src="img/today.png" alt="Tidemark's Today view, showing the day's flow, due tasks, the prompt of the day and habits">
+</div></header>
+
+<section id="features"><div class="wrap">
+  <div class="eyebrow">Everything in one app</div>
+  <h2>What you planned, what you did, how you felt</h2>
+  <p class="sub">Most people use one app for journaling, one for the calendar and one for tasks, and none of them talk to each other. Tidemark treats your day as one thing.</p>
+  <div class="grid">
+    <div class="card"><span class="ico">✎</span><h3>Journal</h3><p>Markdown with templates, daily prompts, mood and energy, tags, journals, favorites, places, attachments, full-text search and <i>On this day</i>.</p></div>
+    <div class="card"><span class="ico">▦</span><h3>Calendar</h3><p>Month and week views, repeating events (RRULE), reminders, meeting notes linked to events, and iCal import and export.</p></div>
+    <div class="card"><span class="ico">☑</span><h3>Tasks</h3><p>Deadlines, priorities, estimates, energy, projects, repeats and a focus timer that feeds your insights.</p></div>
+    <div class="card"><span class="ico">✦</span><h3>Habits</h3><p>Weekly targets, streaks and one-tap check-ins on desktop and phone, merged across devices.</p></div>
+    <div class="card"><span class="ico">⌨</span><h3>One-line capture</h3><p><code>Lunch with Sam tomorrow 1pm for 1h @Cafe remind 15m</code>. Natural language for events, tasks and notes, with a live preview.</p></div>
+    <div class="card"><span class="ico">◐</span><h3>Made for Omarchy</h3><p>Follows your theme, accent, corners and language live. Keyboard first, a Hyprland capture key, a Waybar module and desktop notifications.</p></div>
+    <div class="card"><span class="ico">⇄</span><h3>Phone companion</h3><p>An Android app with an offline queue, local reminders and the share menu, plus a browser companion for any other device.</p></div>
+    <div class="card"><span class="ico">⤓</span><h3>Yours to keep</h3><p>SQLite on your disk. Export to JSON, Markdown, ICS or a printable HTML book. Import from Day One, Obsidian folders and any calendar.</p></div>
+  </div>
+</div></section>
+
+<section id="advanced"><div class="wrap">
+  <div class="eyebrow">Beyond the rest</div>
+  <h2>Four advanced features</h2>
+  <p class="sub">Things the market leaders charge extra for, or don't do at all.</p>
+  <div class="grid two">
+    <div class="card adv"><span class="tag">Feature</span><h3>🌊 Tide Planner</h3><p>Fits your open tasks into the free time between events, before their deadlines. Deep work goes into your peak-energy hours, long tasks are split into sensible blocks, and anything that won't make it is flagged. It runs on your machine and gives the same plan for the same inputs every time.</p></div>
+    <div class="card adv"><span class="tag">Feature</span><h3>📈 Insight Engine</h3><p>Finds what actually moves your mood and energy: meetings, focus time, habits, writing, tags and weekdays. Each finding is one plain sentence with its correlation and sample size, and nothing leaves your device.</p></div>
+    <div class="card adv"><span class="tag">Feature</span><h3>⏳ Time Capsules</h3><p>Seal an entry until a future date. It stays hidden everywhere (list, search, export, phone, AI) until the day it opens, and then Tidemark tells you.</p></div>
+    <div class="card adv"><span class="tag">Feature</span><h3>🧵 Context Threads</h3><p><code>[[Links]]</code> with backlinks, <code>@people</code>, meeting notes bound to events, and what you finished that day. Your journal becomes a map of your life.</p></div>
+  </div>
+  <h2 style="margin-top:56px">Four advanced capabilities</h2>
+  <p class="sub">The engineering underneath.</p>
+  <div class="grid two">
+    <div class="card adv"><span class="tag cap">Capability</span><h3>🔗 Encrypted P2P sync mesh</h3><p>Devices sync directly over LAN or Tailscale. Hybrid logical clocks, last-writer-wins per row, tombstones, cursor deltas, multi-hop forwarding and LAN discovery, all inside AES-256-GCM envelopes. There's no server to trust.</p></div>
+    <div class="card adv"><span class="tag cap">Capability</span><h3>🔐 Zero-knowledge vault</h3><p>Per-entry AES-256-GCM with PBKDF2-SHA256 at 600,000 rounds. The passphrase is never stored or synced. Idle auto-lock, an index that never holds encrypted text, and ciphertext-only sync.</p></div>
+    <div class="card adv"><span class="tag cap">Capability</span><h3>🤖 Agent and automation API</h3><p>Every feature as a headless CLI command with <code>--json</code>, an HTTP API, a systemd service, a Waybar module, and <code>tidemark skill install</code> to teach AI agents to use it for you.</p></div>
+    <div class="card adv"><span class="tag cap">Capability</span><h3>🧠 Local AI copilot</h3><p>Reflection questions, weekly reviews, planning advice and <i>Ask your journal</i> through Ollama or any OpenAI-compatible server. Off by default; locked and sealed text is never sent.</p></div>
+  </div>
+</div></section>
+
+<section id="tour"><div class="wrap">
+  <div class="eyebrow">Tour</div>
+  <h2>A look around</h2>
+  <p class="sub">All screenshots use made-up demo data.</p>
+  <div class="gallery">
+    <figure><img src="img/journal.png" alt="Journal with context threads" loading="lazy"><figcaption>Journal: mood, energy, tags, backlinks and people.</figcaption></figure>
+    <figure><img src="img/planner.png" alt="Tide Planner" loading="lazy"><figcaption>Tide Planner: tasks placed around meetings, with at-risk flags.</figcaption></figure>
+    <figure><img src="img/insights.png" alt="Insights" loading="lazy"><figcaption>Insights: streaks, heatmap, and what moves your mood.</figcaption></figure>
+    <figure><img src="img/calendar.png" alt="Calendar" loading="lazy"><figcaption>Calendar: month and week, recurring events, planned blocks.</figcaption></figure>
+    <figure><img src="img/tasks.png" alt="Tasks and focus timer" loading="lazy"><figcaption>Tasks with estimates, energy and a focus timer.</figcaption></figure>
+    <figure><img src="img/quickadd.png" alt="Quick add" loading="lazy"><figcaption>Quick add understands plain language and previews it live.</figcaption></figure>
+  </div>
+  <div class="phone-row" style="margin-top:60px">
+    <img src="img/phone.png" alt="Tidemark on Android" loading="lazy">
+    <div>
+      <div class="eyebrow">Android and browser</div>
+      <h2>Your desktop, in your pocket</h2>
+      <p class="sub" style="margin-bottom:16px">Scan a QR code on the desktop and the phone is linked: over Wi-Fi at home, or over Tailscale from anywhere.</p>
+      <ul>
+        <li>Today, journal, agenda, tasks and habits</li>
+        <li>Works offline: changes queue and sync when the desktop is reachable</li>
+        <li>Reminders scheduled on the phone, and they survive reboots</li>
+        <li><b>Share → Tidemark</b> from any app sends the text to quick add</li>
+        <li>Revoke every phone with one click</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+  <div class="eyebrow">Comparison</div>
+  <h2>How Tidemark stacks up</h2>
+  <p class="sub">✓ built in · ◐ partial or paid tier · — not available. Competitor columns summarize publicly listed features and can change. <a href="https://github.com/paulmmoore3416/tidemark/blob/main/docs/features.md">Full breakdown →</a></p>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Tidemark</th><th>Day One</th><th>Journey</th><th>Obsidian</th><th>Notion</th><th>Todoist</th><th>Motion</th></tr></thead>
+    <tbody>
+      <tr><td>Native Linux app</td><td class="y">✓</td><td class="n">—</td><td class="p">◐</td><td class="y">✓</td><td class="p">◐</td><td class="p">◐</td><td class="n">—</td></tr>
+      <tr><td>Journal with mood and energy</td><td class="y">✓</td><td class="p">◐</td><td class="y">✓</td><td class="p">◐</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Calendar and tasks</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="p">◐</td><td class="y">✓</td><td class="p">◐</td><td class="y">✓</td></tr>
+      <tr><td>Auto-scheduling around energy</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="p">◐</td></tr>
+      <tr><td>Data-driven mood insights</td><td class="y">✓</td><td class="p">◐</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Time capsules</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Backlinks and people</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Free end-to-end encryption</td><td class="y">✓</td><td class="p">◐</td><td class="p">◐</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Sync without a vendor cloud</td><td class="y">✓</td><td class="n">—</td><td class="p">◐</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>Local AI</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="p">◐</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      <tr><td>CLI and API</td><td class="y">✓</td><td class="p">◐</td><td class="n">—</td><td class="p">◐</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+      <tr class="us"><td><b>Price</b></td><td><b>Free, MIT</b></td><td>Subscription</td><td>Subscription</td><td>Free + paid sync</td><td>Subscription</td><td>Subscription</td><td>Subscription</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <div class="eyebrow">Download</div>
+  <h2>Get Tidemark 1.0.0</h2>
+  <p class="sub">Free and open source under the MIT license. <a href="https://github.com/paulmmoore3416/tidemark/releases">All releases and checksums →</a></p>
+  <div class="dl">
+    <div class="card"><h3>🐧 Omarchy / Arch</h3><p>A native package that installs into the launcher, with a capture action, icons and a systemd user service.</p>
+      <a class="btn primary" href="https://github.com/paulmmoore3416/tidemark/releases/download/v1.0.0/tidemark-1.0.0-1-x86_64.pkg.tar.zst">Download .pkg.tar.zst</a>
+      <pre><code>sudo pacman -U tidemark-1.0.0-1-x86_64.pkg.tar.zst
+# or from source
+git clone https://github.com/paulmmoore3416/tidemark
+cd tidemark &amp;&amp; bin/install</code></pre></div>
+    <div class="card"><h3>🌀 Debian / Ubuntu</h3><p>For Debian 13 (trixie), Ubuntu 25.04 and newer: amd64, built against the system's Qt 6.</p>
+      <a class="btn primary" href="https://github.com/paulmmoore3416/tidemark/releases/download/v1.0.0/tidemark_1.0.0-1_amd64.deb">Download .deb</a>
+      <pre><code>sudo apt install ./tidemark_1.0.0-1_amd64.deb</code></pre></div>
+    <div class="card"><h3>🤖 Android</h3><p>Android 8 or newer. Links to your desktop by QR code; works offline.</p>
+      <a class="btn primary" href="https://github.com/paulmmoore3416/tidemark/releases/download/v1.0.0/tidemark-1.0.0.apk">Download .apk</a>
+      <pre><code>Open the file on your phone, allow installs
+from your browser, then tap "Scan pairing code".</code></pre></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>© 2026 Tidemark · MIT license · no telemetry, ever.</div>
+  <div><a href="guide.html">Guides</a> · <a href="technical.html">Technical</a> · <a href="https://github.com/paulmmoore3416/tidemark">Source</a> · <a href="https://github.com/paulmmoore3416/tidemark/issues">Issues</a></div>
+</div></footer>
+</body>
+</html>

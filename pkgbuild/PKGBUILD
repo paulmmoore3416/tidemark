@@ -1,0 +1,41 @@
+# Maintainer: Paul Moore
+pkgname=tidemark
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Local-first journal and scheduler with encrypted peer-to-peer sync, planner and insights'
+arch=('x86_64' 'aarch64')
+url='https://github.com/paulmmoore3416/tidemark'
+license=('MIT')
+depends=('qt6-base' 'qt6-declarative' 'qt6-wayland' 'openssl' 'qrencode' 'unzip' 'libnotify')
+makedepends=('gcc' 'make')
+options=('!debug')
+source=()
+sha256sums=()
+
+build() {
+  cd "$startdir/.."
+  ./bin/build
+}
+
+check() {
+  cd "$startdir/.."
+  ./bin/test >/dev/null
+}
+
+package() {
+  cd "$startdir/.."
+  install -Dm755 build/tidemark "$pkgdir/usr/bin/tidemark"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 brand/tidemark.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/tidemark.svg"
+  install -Dm644 brand/tidemark-symbolic.svg "$pkgdir/usr/share/icons/hicolor/symbolic/apps/tidemark-symbolic.svg"
+  for s in 16 32 48 64 128 256 512; do
+    install -Dm644 "brand/tidemark-$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/tidemark.png"
+  done
+  install -Dm644 "$startdir/tidemark.desktop" "$pkgdir/usr/share/applications/tidemark.desktop"
+  install -Dm644 "$startdir/tidemark-capture.desktop" "$pkgdir/usr/share/applications/tidemark-capture.desktop"
+  install -Dm644 extras/tidemark.service "$pkgdir/usr/lib/systemd/user/tidemark.service"
+  install -Dm644 extras/hyprland.conf "$pkgdir/usr/share/tidemark/hyprland.conf"
+  install -Dm644 extras/waybar-module.jsonc "$pkgdir/usr/share/tidemark/waybar-module.jsonc"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/tidemark/README.md"
+  cp -r docs "$pkgdir/usr/share/doc/tidemark/"
+}

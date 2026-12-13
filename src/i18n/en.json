@@ -1,0 +1,11 @@
+{
+  "%n entries": { "one": "%n entry", "other": "%n entries" },
+  "%n days": { "one": "%n day", "other": "%n days" },
+  "%n words": { "one": "%n word", "other": "%n words" },
+  "%n shown": { "one": "%n shown", "other": "%n shown" },
+  "%n years ago": { "one": "%n year ago", "other": "%n years ago" },
+  "%n changes from %1": { "one": "%n change from %1", "other": "%n changes from %1" },
+  "Logged %n focus minutes": { "one": "Logged %n focus minute", "other": "Logged %n focus minutes" },
+  "Planned %n blocks": { "one": "Planned %n block", "other": "Planned %n blocks" },
+  "Encrypted %n entries": { "one": "Encrypted %n entry", "other": "Encrypted %n entries" }
+}

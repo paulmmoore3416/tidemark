@@ -1,0 +1,8 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tidemark
+Source: https://github.com/paulmmoore3416/tidemark
+
+Files: *
+Copyright: 2026 Paul Moore
+License: MIT
+ See /usr/share/common-licenses/... the full MIT text ships in the source LICENSE file.

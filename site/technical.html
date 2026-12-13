@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Tidemark works: technical breakdown</title>
+<meta name="description" content="Architecture, sync protocol, cryptography, planner and insight algorithms, data model and API of Tidemark.">
+<link rel="icon" href="img/tidemark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="./"><img src="img/tidemark.svg" alt="">Tidemark</a>
+  <div class="links">
+    <a href="./#features">Features</a>
+    <a href="guide.html">Guides</a>
+    <a class="on" href="technical.html">Technical</a>
+    <a href="./#download">Download</a>
+    <a href="https://github.com/paulmmoore3416/tidemark">GitHub</a>
+  </div>
+</div></nav>
+
+<div class="wrap doc">
+<aside>
+  <h4>Overview</h4>
+  <a href="#arch">Architecture</a>
+  <a href="#stack">Stack</a>
+  <h4>Sync</h4>
+  <a href="#hlc">Clocks and merge</a>
+  <a href="#exchange">The exchange</a>
+  <a href="#envelope">Envelope and discovery</a>
+  <h4>Security</h4>
+  <a href="#vault">Vault</a>
+  <a href="#threat">Threat model</a>
+  <h4>Engines</h4>
+  <a href="#planner">Tide Planner</a>
+  <a href="#insights">Insight Engine</a>
+  <a href="#nlp">Quick-add parser</a>
+  <a href="#rrule">Recurrence</a>
+  <h4>Interfaces</h4>
+  <a href="#data">Data model</a>
+  <a href="#api">Companion API</a>
+  <a href="#cli">CLI</a>
+  <a href="#android">Android app</a>
+  <a href="#quality">Testing</a>
+</aside>
+<main>
+<h1>How Tidemark works</h1>
+<p>A technical breakdown for people who want to know exactly what runs on their machine. The full reference lives in the repository's <a href="https://github.com/paulmmoore3416/tidemark/tree/main/docs/technical"><code>docs/technical</code></a>.</p>
+
+<h2 id="arch">Architecture</h2>
+<p>One C++17 / Qt 6 binary has three faces (a window, a command line and a network server) over a single domain core. The phone and browser run one JavaScript client served by, and bundled from, the same source.</p>
+<svg class="diagram" viewBox="0 0 860 400" role="img" aria-label="Architecture diagram">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#93a7c0"/></marker></defs>
+  <g font-size="13">
+    <rect x="20" y="30" width="150" height="50" rx="10" fill="#13223a" stroke="#4fd1c5"/><text x="95" y="60" text-anchor="middle">QML window</text>
+    <rect x="20" y="100" width="150" height="50" rx="10" fill="#13223a" stroke="#4fd1c5"/><text x="95" y="130" text-anchor="middle">CLI  (--json)</text>
+    <rect x="20" y="170" width="150" height="50" rx="10" fill="#13223a" stroke="#4fd1c5"/><text x="95" y="200" text-anchor="middle">Capture window</text>
+    <rect x="230" y="30" width="380" height="250" rx="14" fill="#0f1b2e" stroke="#5b8cff"/>
+    <text x="420" y="54" text-anchor="middle" font-weight="700">Core</text>
+    <g font-size="12">
+      <rect x="250" y="70" width="110" height="36" rx="8" fill="#172a47"/><text x="305" y="93" text-anchor="middle">Journal · Vault</text>
+      <rect x="365" y="70" width="110" height="36" rx="8" fill="#172a47"/><text x="420" y="93" text-anchor="middle">Events · RRULE</text>
+      <rect x="480" y="70" width="110" height="36" rx="8" fill="#172a47"/><text x="535" y="93" text-anchor="middle">Tasks · Habits</text>
+      <rect x="250" y="114" width="110" height="36" rx="8" fill="#172a47"/><text x="305" y="137" text-anchor="middle">Tide Planner</text>
+      <rect x="365" y="114" width="110" height="36" rx="8" fill="#172a47"/><text x="420" y="137" text-anchor="middle">Insight Engine</text>
+      <rect x="480" y="114" width="110" height="36" rx="8" fill="#172a47"/><text x="535" y="137" text-anchor="middle">Quick-add NLP</text>
+      <rect x="250" y="158" width="340" height="36" rx="8" fill="#172a47"/><text x="420" y="181" text-anchor="middle">ICS · Markdown · Day One · JSON · HTML</text>
+    </g>
+    <rect x="250" y="210" width="340" height="54" rx="10" fill="#1c2c46" stroke="#f5a524"/>
+    <text x="420" y="233" text-anchor="middle" font-weight="600">Store: SQLite WAL + FTS5</text>
+    <text x="420" y="252" text-anchor="middle" font-size="11.5" fill="#93a7c0">HLC stamps · per-device seq · tombstones</text>
+    <rect x="660" y="30" width="180" height="90" rx="10" fill="#13223a" stroke="#5b8cff"/><text x="750" y="58" text-anchor="middle" font-weight="600">SyncService</text><text x="750" y="80" text-anchor="middle" font-size="11.5" fill="#93a7c0">HTTP :47390</text><text x="750" y="98" text-anchor="middle" font-size="11.5" fill="#93a7c0">UDP :47391 discovery</text>
+    <rect x="660" y="135" width="180" height="50" rx="10" fill="#13223a" stroke="#5b8cff"/><text x="750" y="165" text-anchor="middle">Reminders (D-Bus)</text>
+    <rect x="660" y="200" width="180" height="50" rx="10" fill="#13223a" stroke="#5b8cff"/><text x="750" y="230" text-anchor="middle">Copilot (optional)</text>
+    <rect x="20" y="320" width="230" height="56" rx="10" fill="#13223a" stroke="#4fd1c5"/><text x="135" y="344" text-anchor="middle">Other desktops / servers</text><text x="135" y="362" text-anchor="middle" font-size="11.5" fill="#93a7c0">AES-GCM envelopes</text>
+    <rect x="310" y="320" width="230" height="56" rx="10" fill="#13223a" stroke="#4fd1c5"/><text x="425" y="344" text-anchor="middle">Android app · browsers</text><text x="425" y="362" text-anchor="middle" font-size="11.5" fill="#93a7c0">/api/* bearer token</text>
+    <rect x="600" y="320" width="240" height="56" rx="10" fill="#13223a" stroke="#4fd1c5"/><text x="720" y="344" text-anchor="middle">Ollama / llama.cpp</text><text x="720" y="362" text-anchor="middle" font-size="11.5" fill="#93a7c0">OpenAI-compatible</text>
+  </g>
+  <g stroke="#93a7c0" stroke-width="1.4" fill="none" marker-end="url(#a)">
+    <path d="M170,55 H226"/><path d="M170,125 H226"/><path d="M170,195 H226"/>
+    <path d="M610,75 H656"/><path d="M610,160 H656"/><path d="M610,225 H656"/>
+    <path d="M700,120 C600,300 200,260 135,316"/><path d="M740,120 C700,280 460,280 425,316"/><path d="M750,250 V316"/>
+  </g>
+</svg>
+<ul>
+  <li><b>One core, three faces.</b> A feature exists once and is scriptable automatically. CLI commands need no display, which matters for SSH and systemd.</li>
+  <li><b>JSON-shaped core API.</b> <code>Core</code> returns <code>QVariantMap</code>. QML reads it directly, HTTP serializes it in one call, and the CLI prints it with <code>--json</code>.</li>
+  <li><b>Revision-driven UI.</b> The store emits <code>changed</code> and the backend bumps one <code>revision</code> counter (debounced to 40 ms) that every QML binding reads. A 2.5 s poll of the sequence counter picks up writes from other processes, such as the CLI, the capture window or the service.</li>
+  <li><b>Wall-clock local time.</b> A 09:00 standup stays at 09:00. ICS imports convert to local time; exports write UTC.</li>
+</ul>
+
+<h2 id="stack">Stack</h2>
+<div class="table-wrap"><table>
+<tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+<tr><td>Language</td><td>C++17, Qt 6.4+</td><td>Native speed and memory use, and the same toolkit as Omarchy's own apps</td></tr>
+<tr><td>UI</td><td>Qt Quick / QML, Material</td><td>GPU-rendered, live theming from the Omarchy palette</td></tr>
+<tr><td>Storage</td><td>SQLite (WAL) + FTS5</td><td>One file, concurrent readers, porter-stemmed search</td></tr>
+<tr><td>Crypto</td><td>OpenSSL libcrypto</td><td>Audited AES-GCM, PBKDF2 and RNG; no hand-rolled primitives</td></tr>
+<tr><td>Networking</td><td>QTcpServer, QUdpSocket, QNetworkAccessManager</td><td>No extra Qt modules, so it builds on Debian's base Qt</td></tr>
+<tr><td>Notifications</td><td>QtDBus → org.freedesktop.Notifications</td><td>mako on Omarchy, and any freedesktop daemon elsewhere</td></tr>
+<tr><td>Companion</td><td>Vanilla JS SPA, no build step</td><td>About 25 KB, compiled into the binary and bundled in the APK</td></tr>
+<tr><td>Android</td><td>Kotlin, WebView + AssetLoader, ML Kit scanner, AlarmManager</td><td>A 480 KB APK with native extras where the web falls short</td></tr>
+</table></div>
+
+<h2 id="hlc">Sync: clocks and merge</h2>
+<p>Every write stamps its row with a <b>hybrid logical clock</b>:</p>
+<pre><code>1765583520123 . 00004 . ab48ed9da7fc
+wall-clock ms   counter  device id</code></pre>
+<p>Stamps compare as strings. When a device sees a remote stamp, it moves its own clock past it, so a later edit always wins even if clocks drift slightly. A row is merged when <code>incoming.hlc &gt; local.hlc</code>. That is <b>last writer wins, per row</b>, with no ties possible, because the device id is part of the stamp. The merge is commutative, associative and idempotent, so devices converge whatever order they meet in.</p>
+
+<h2 id="exchange">The exchange</h2>
+<p>Each device has a monotonic <code>seq</code>, which it assigns to every row that changes, <i>including rows changed by a merge</i>. For each peer it keeps two cursors: <code>sent</code> (acknowledged by the peer) and <code>recv</code> (applied from the peer). Because merged rows get a fresh local <code>seq</code>, a change from C reaches B through A: multi-hop forwarding without a global log.</p>
+<svg class="diagram" viewBox="0 0 860 250" role="img" aria-label="Sync exchange sequence">
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4fd1c5"/></marker></defs>
+  <g font-size="13">
+    <rect x="40" y="16" width="120" height="34" rx="8" fill="#13223a" stroke="#5b8cff"/><text x="100" y="38" text-anchor="middle">Device A</text>
+    <rect x="700" y="16" width="120" height="34" rx="8" fill="#13223a" stroke="#5b8cff"/><text x="760" y="38" text-anchor="middle">Device B</text>
+    <line x1="100" y1="50" x2="100" y2="240" stroke="#1f3250" stroke-width="2"/><line x1="760" y1="50" x2="760" y2="240" stroke="#1f3250" stroke-width="2"/>
+    <path d="M100,85 H756" stroke="#4fd1c5" stroke-width="1.6" marker-end="url(#b)"/>
+    <text x="430" y="76" text-anchor="middle">POST /sync/exchange  seal(A, {changes seq &gt; sent[B], recv[B], upto})</text>
+    <text x="430" y="122" text-anchor="middle" fill="#93a7c0" font-size="12">B: apply LWW · recv[A]=upto · sent[A]=recv</text>
+    <path d="M760,160 H104" stroke="#4fd1c5" stroke-width="1.6" marker-end="url(#b)"/>
+    <text x="430" y="151" text-anchor="middle">seal(B, {changes seq &gt; recv, upto, ack, more})</text>
+    <text x="430" y="196" text-anchor="middle" fill="#93a7c0" font-size="12">A: apply LWW · recv[B]=upto · sent[B]=ack · repeat while more (1000 rows per batch, 50 rounds max)</text>
+  </g>
+</svg>
+<p>Rows whose last writer is the peer itself are not sent back to it, since it already has that version or a newer one. Deletions are tombstones (<code>deleted=1</code>), so they propagate like edits.</p>
+
+<h2 id="envelope">Envelope and discovery</h2>
+<pre><code>{ "v": 1, "d": "&lt;sender device id&gt;",
+  "c": base64( nonce[12] ‖ AES-256-GCM(json) ‖ tag[16] ) }
+
+key  = PBKDF2-SHA256(normalize("TM-XXXX-…"), "tidemark-mesh-v1", 200 000) → 32 bytes
+aad  = sender device id   (an envelope can't be replayed as another device)
+code = 160 random bits, base32 without ambiguous characters</code></pre>
+<p>Every 30 s, devices broadcast <code>{app, mesh: sha256(key)[:16], device, name, port}</code> to UDP 47391. The mesh id is a hash of the derived key, so it reveals neither the code nor the key. A device that hears its own mesh id from a new device adds it as a peer and syncs immediately. Peers on other networks, such as over Tailscale, are added by address.</p>
+
+<h2 id="vault">The vault</h2>
+<div class="grid two">
+<div class="card"><h3>Sealing an entry</h3><ul>
+<li>key = PBKDF2-SHA256(passphrase, salt₁₂₈, 600 000) → 256 bits</li>
+<li>value = <code>tm1:</code>base64(salt)<code>:</code>base64(nonce ‖ AES-256-GCM(body) ‖ tag)</li>
+<li>Each value carries its salt, so any device with the passphrase can open it</li>
+<li>Derived keys are cached per salt for the session and zeroed on lock</li>
+</ul></div>
+<div class="card"><h3>What's stored</h3><ul>
+<li>A <b>verifier</b> (a sealed known string), never the passphrase</li>
+<li>Ciphertext in the DB, in sync traffic and in JSON backups</li>
+<li>The FTS index gets an empty body for encrypted or sealed entries</li>
+<li>Passphrase change: re-encrypt every entry, then sync the new ciphertext</li>
+</ul></div>
+</div>
+
+<h2 id="threat">Threat model</h2>
+<div class="table-wrap"><table>
+<tr><th>Protected</th><th>Not protected</th></tr>
+<tr><td>Entry bodies at rest and in transit, against anyone without the passphrase</td><td>Metadata (titles, dates, tags, mood) and events and tasks, which stay readable so lists and the planner work while locked</td></tr>
+<tr><td>Desktop-to-desktop sync, against network observers and devices outside the mesh</td><td>Companion API over a plain LAN (HTTP, bearer token). Use Tailscale, or trusted Wi-Fi only.</td></tr>
+<tr><td>Companion access: a 192-bit token, constant-time compare, refusal after 20 failures, one-click revoke</td><td>Malware running as your user while the vault is unlocked</td></tr>
+<tr><td>Nothing goes to a vendor: no account, no telemetry</td><td>Time capsules are a commitment device, not a cryptographic time-lock</td></tr>
+</table></div>
+
+<h2 id="planner">Tide Planner</h2>
+<pre><code>free   = workdays × [start, end] − events ± buffer        (horizon: N days)
+order  = sort by urgency  = priority × 25
+                          + deadline pull (grows as due approaches)
+                          + 200 if overdue
+for task in order:
+    need = estimate (default 30m)
+    pass 1: energy-matched window before deadline   (^deep → peak hours, ^light → off-peak)
+    pass 2: any window before deadline
+    pass 3: any window in horizon                   → marks "at risk"
+    place blocks of min(maxChunk=90, need), never &lt; minChunk=25, carve them from free
+leftover need → "won't fit"</code></pre>
+<p>It's greedy and deterministic. That trades a theoretical optimum for something you can predict and trust. Applying the plan writes <code>plan_blocks</code> to each task; those blocks appear in the calendar and trigger notifications.</p>
+
+<h2 id="insights">Insight Engine</h2>
+<p>For each day in the window, it builds a row: <code>mood, energy, words, entries, meeting minutes, tasks done, focus minutes, habits kept, tags</code>. Then it computes:</p>
+<ul>
+<li><b>Pearson r</b> of each activity against mood and energy, over days where both are present. It shows a finding when |r| ≥ 0.3 and n ≥ 7, labelled <i>strong</i> (≥ 0.6), <i>moderate</i> (≥ 0.4) or <i>weak</i>.</li>
+<li><b>Tag effects</b>: the mean with a tag against the mean without it, for tags present on at least 3 rated days and absent on at least 3.</li>
+<li><b>Weekday patterns</b>: the peak and dip days for mood and energy, when they differ by at least half a point.</li>
+<li><b>Trend</b>: a least-squares slope of mood per week.</li>
+<li><b>Streaks</b>: today counts as unbroken until midnight.</li>
+</ul>
+<p>Example from demo data: <i>"Your mood tends to be lower on days with more time in meetings."</i> (r = −0.93, n = 25).</p>
+
+<h2 id="nlp">Quick-add parser</h2>
+<p>A hand-written, ordered pass over the text. Each recognized token is removed, and whatever remains becomes the title.</p>
+<pre><code>kind     task: | note: | event:          → explicit; else event if a time is given (and no deadline), else task
+tags     #tag   project +name   priority !high|!2   energy ^deep|^light   place @Cafe Rio
+amounts  ~45m (estimate)   for 1h30 (duration)   remind 15m
+repeat   every day|weekday|2 weeks|mon and thu|month|year, daily, weekly …
+time     3pm · 3:30pm · 15:00 · noon · at 9 (1–7 → pm) · 3-4:30pm · tonight
+date     today · tomorrow · friday · next week · in 3 days · dec 24 · 24 dec · 12/24 · ISO
+due      by|due|before &lt;date&gt;
+rules    a past month/day → next year; a time already gone today with no date → tomorrow;
+         a repeating series starts on its first real occurrence</code></pre>
+
+<h2 id="rrule">Recurrence</h2>
+<p>An RFC 5545 subset: <code>FREQ=DAILY|WEEKLY|MONTHLY|YEARLY</code>, <code>INTERVAL</code>, <code>BYDAY</code>, <code>COUNT</code> and <code>UNTIL</code>. Series are stored once and expanded per query window. Monthly rules skip months without the day (the 31st), as RFC 5545 requires. Recurring tasks roll their due date forward and log a completion session, so insights count them.</p>
+
+<h2 id="data">Data model</h2>
+<div class="table-wrap"><table>
+<tr><th>Table</th><th>Key columns</th></tr>
+<tr><td>entries</td><td>journal, title, body (or <code>tm1:</code> sealed), mood, energy, tags[], location, weather, favorite, encrypted, capsule_until, event_id, word_count</td></tr>
+<tr><td>events</td><td>title, start_at, end_at, all_day, location, notes, calendar, color, rrule, remind_min, entry_id, source_uid</td></tr>
+<tr><td>tasks</td><td>title, due, priority, duration_min, energy, status, project, tags, rrule, plan_blocks[], completed_at</td></tr>
+<tr><td>habits / habit_logs</td><td>name, target / id = <code>habit:day</code> (deterministic, so ticks on two devices converge)</td></tr>
+<tr><td>sessions</td><td>task_id, start_at, minutes, kind (focus | complete)</td></tr>
+<tr><td><i>every synced table</i></td><td><code>id</code>, <code>hlc</code>, <code>seq</code>, <code>deleted</code></td></tr>
+<tr><td>local only</td><td>meta (device id, seq, clock), settings, entries_fts (FTS5, porter unicode61)</td></tr>
+</table></div>
+
+<h2 id="api">Companion API</h2>
+<p><code>http://&lt;desktop&gt;:47390/api/*</code> with <code>Authorization: Bearer &lt;token&gt;</code>. JSON in and out.</p>
+<pre><code>GET  /api/today                 GET  /api/agenda?date=        GET  /api/upcoming?hours=48
+GET  /api/entries?q=&amp;tag=       GET  /api/entry?id=           POST /api/entry   /api/entry/delete
+POST /api/quick {text}          GET  /api/tasks?filter=       POST /api/task    /api/task/toggle
+GET  /api/events?from=&amp;to=      POST /api/event               POST /api/event/delete
+GET  /api/habits                POST /api/habit/toggle        GET  /api/insights?days=
+POST /api/plan {apply}          POST /api/focus               GET  /api/digest  /api/people  /api/templates</code></pre>
+
+<h2 id="cli">CLI</h2>
+<pre><code>$ tidemark add "Design review fri 3-4:30pm #work remind 10m"
+Event “Design review” on Fri 18 Dec 15:00  (f6059369)
+
+$ tidemark plan --apply
+Mon 14 Dec  09:55–10:25  Reply to Mei's design notes  ⚠ after deadline
+            11:15–12:00  Draft quarterly report (1/2)
+            12:10–12:40  Call the bank
+Tue 15 Dec  09:55–11:10  Draft quarterly report (2/2)
+
+Free: 36 h · planned: 5.3 h · applied
+
+$ tidemark insights --json | jq -r '.findings[0].text'
+Your mood tends to be lower on days with more time in meetings.</code></pre>
+<p>Every command runs headless, exits with 0 or 1, and writes errors to stderr. Also available: <code>serve</code>, <code>sync</code>, <code>mesh</code>, <code>companion</code> (terminal QR), <code>waybar</code>, <code>export</code>, <code>import</code>, <code>ask</code> and <code>skill install</code>.</p>
+
+<h2 id="android">Android app</h2>
+<ul>
+<li>The <b>WebView + WebViewAssetLoader</b> serves the bundled companion from <code>https://appassets.androidplatform.net</code>, so it starts instantly and works offline.</li>
+<li><b>window.TidemarkNative</b>: <code>scanQr()</code> uses Google's code scanner (no camera permission needed), and <code>scheduleReminders(json)</code> uses <code>AlarmManager</code> windows, rescheduled on boot.</li>
+<li>The <b>deep link</b> <code>tidemark://pair?u=&amp;t=&amp;n=</code> works from any QR scanner, and the <b>share target</b> <code>text/plain</code> opens quick add.</li>
+<li>An <b>offline outbox</b> keeps writes in localStorage and replays them in order when the desktop answers.</li>
+<li>Release builds are signed, minified and resource-shrunk: about 480 KB.</li>
+</ul>
+
+<h2 id="quality">Testing</h2>
+<p>26 Qt Test cases run offscreen against temporary databases. They cover HLC ordering and LWW convergence, AES-GCM tamper and wrong-key detection, <b>two real sync services exchanging over localhost</b>, companion auth, capsules, context threads, recurring tasks, backup and Markdown round trips, Day One import, RRULE edge cases, 11 quick-add phrasings, planner placement and risk, insight correlations and ICS round trips. The UI is rendered by an offscreen harness for every screenshot on this site.</p>
+<pre><code>$ bin/test
+Totals: 26 passed, 0 failed, 0 skipped</code></pre>
+</main>
+</div>
+
+<footer><div class="wrap">
+  <div>© 2026 Tidemark · MIT license</div>
+  <div><a href="./">Home</a> · <a href="guide.html">Guides</a> · <a href="https://github.com/paulmmoore3416/tidemark">Source</a></div>
+</div></footer>
+</body>
+</html>
