@@ -2,7 +2,7 @@ Source: tidemark
 Section: utils
 Priority: optional
 Maintainer: Paul Moore <noreply@tidemark.invalid>
-Build-Depends: debhelper-compat (= 13), qt6-base-dev, qt6-base-dev-tools, qt6-declarative-dev, libssl-dev, qmake6, pkgconf
+Build-Depends: debhelper-compat (= 13), qt6-base-dev, libqt6sql6-sqlite, qt6-base-dev-tools, qt6-declarative-dev, libssl-dev, qmake6, pkgconf
 Standards-Version: 4.7.0
 Homepage: https://github.com/paulmmoore3416/tidemark
 Rules-Requires-Root: no
